@@ -2,7 +2,11 @@ local helper = require("ntf.helper")
 local plugin_name = helper.get_module_root(...)
 
 helper.root = helper.find_plugin_root(plugin_name)
-vim.opt.packpath:prepend(vim.env.TESTPACK_PACKPATH or vim.fs.joinpath(helper.root, "spec/.shared/packages"))
+vim.api.nvim_set_option_value(
+  "packpath",
+  vim.env.TESTPACK_PACKPATH or vim.fs.joinpath(helper.root, "spec/.shared/packages"),
+  { operation = "prepend" }
+)
 require("assertlib").register(require("ntf.assert").register)
 
 helper.runtimepath = vim.o.runtimepath
@@ -10,7 +14,7 @@ helper.runtimepath = vim.o.runtimepath
 function helper.before_each()
   vim.o.runtimepath = helper.runtimepath
   helper.test_data = require("aliaser.vendor.misclib.test.data_dir").setup(vim.fs.joinpath(helper.root, "spec"))
-  vim.opt.runtimepath:append(helper.test_data:path(""))
+  vim.api.nvim_set_option_value("runtimepath", helper.test_data:path(""), { operation = "append" })
 end
 
 function helper.after_each()
