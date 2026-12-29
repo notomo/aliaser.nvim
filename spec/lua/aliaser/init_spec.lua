@@ -66,6 +66,42 @@ return M
 
     assert.equal(3, alias.call(2))
   end)
+
+  it("returns aliases ordered by module_names, start_row, name", function()
+    helper.test_data:create_file(
+      "lua/test/data/order1.lua",
+      [[
+local M = {}
+
+function M.e() end
+function M.d() end
+function M.c() end
+function M.b() end
+M.f = M.b
+M.a = M.b
+
+return M
+]]
+    )
+    helper.test_data:create_file(
+      "lua/test/data/order2.lua",
+      [[
+local M = {}
+function M.z() end
+function M.y() end
+return M
+]]
+    )
+
+    local names = vim
+      .iter(aliaser.list({ "test.data.order2", "test.data.order1" }))
+      :map(function(alias)
+        return alias.name
+      end)
+      :totable()
+
+    assert.same({ "z", "y", "e", "d", "c", "a", "b", "f" }, names)
+  end)
 end)
 
 describe("aliaser.to_string()", function()

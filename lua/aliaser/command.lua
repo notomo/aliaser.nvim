@@ -32,6 +32,12 @@ function M._collect(module_name)
       })
     end
   end
+  table.sort(aliases, function(a, b)
+    if a.start_row ~= b.start_row then
+      return a.start_row < b.start_row
+    end
+    return tostring(a.name) < tostring(b.name)
+  end)
   return aliases
 end
 
